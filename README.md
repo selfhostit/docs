@@ -13,6 +13,7 @@ install the same way, with [Docker](words.md#docker).
 | [Shoppa](https://github.com/selfhostit/shoppa) | A shared shopping list for your household |
 | [Calio](https://github.com/selfhostit/calio) | One calendar for your household: plans, pet sitting and trips |
 | [Reckon](https://github.com/selfhostit/reckon) | Practise the numerical reasoning tests used in job applications |
+| [Pusere](https://github.com/selfhostit/pusere) | See where you both are, on your own map, only on your Tailscale network |
 
 ## Before you start
 

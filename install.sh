@@ -21,10 +21,11 @@
 # Pick the apps without the menu:
 #   curl -fsSL .../install.sh | sh -s -- splitwiz flowy
 # Other settings, all optional: SELFHOSTIT_DIR (the folder that holds one folder
-# per app), TZ, and TS_AUTHKEY (a Tailscale auth key, to sign in without the link).
+# per app), TZ, TS_AUTHKEY (a Tailscale auth key, to sign in without the link) and
+# PUSERE_MAP (the area of Pusere's map, as described at map_box).
 set -eu
 
-apps="splitwiz should-we flowy troye shoppa calio reckon"
+apps="splitwiz should-we flowy troye shoppa calio reckon pusere"
 
 # name, port, what it does
 info() {
@@ -36,6 +37,7 @@ info() {
 	shoppa) echo "8094|A shared shopping list for your household" ;;
 	calio) echo "8095|One calendar for your household: plans, pet sitting, trips" ;;
 	reckon) echo "8096|Practice for the numbers tests in job applications" ;;
+	pusere) echo "8097|See where you both are, only on your Tailscale network" ;;
 	*) return 1 ;;
 	esac
 }
@@ -101,6 +103,11 @@ pins() {
 	reckon v0.1.3 deploy/docker-compose.tailscale.yml 0e9f875b82f7bb5a11f575c6a579bca7d5bedd340fefdab9addc6854ca191517
 	reckon v0.1.3 deploy/tailscale-serve.json e8340fb636e47ddd1c3bd6709d39303d32ab9aa2eecb9e9ca35ac3b82af102c9
 	reckon v0.1.3 deploy/.env.example fe4d41bfaeea04bc4f2f9f377abc4af78672f5ae73020ea28b8150841038a514
+	pusere v0.1.0 deploy/install.sh 14ef26c892b9e7b6aff377b8aa5eccf6739600922c1ecd796cf695e39192ed47
+	pusere v0.1.0 deploy/docker-compose.yml 4969be15d42018ab6c3f9a5fc279ef5f5af7eb64e99f55c459f21090cbbdc1d6
+	pusere v0.1.0 deploy/docker-compose.tailscale.yml dbb4fe328327614c4e08f484b979232a2a812a66de389008114525b7eea08ffb
+	pusere v0.1.0 deploy/.env.example d58b0e135b4cc867b13fbdaef87c861eedee64c9c2f192b3a8130188f36cbf51
+	pusere v0.1.0 deploy/get-map.sh 5e3e683c91d8c301c6b5c9afab981b0fe79cd4b40f0c01aafca46760aa844be8
 	# pins end
 	EOF
 }
@@ -241,10 +248,53 @@ else
 	tailscale=n
 fi
 
+# map_box ANSWER: the area of Pusere's map as west,south,east,north. ANSWER is that, or
+# one place as "latitude, longitude", the way map apps copy it, which gives about 25 km
+# around it. Prints nothing when it is neither.
+map_box() {
+	printf '%s\n' "$1" | tr ',' ' ' | LC_ALL=C awk '
+		function num(x) { return x ~ /^-?[0-9]+(\.[0-9]+)?$/ }
+		NR > 1 { exit }
+		NF == 2 && num($1) && num($2) && $1 >= -80 && $1 <= 80 && $2 >= -180 && $2 <= 180 {
+			lat = 0.225; lon = lat / cos($1 * 3.14159265 / 180)
+			w = $2 - lon; e = $2 + lon
+			if (w < -180) w = -180
+			if (e > 180) e = 180
+			printf "%.4f,%.4f,%.4f,%.4f\n", w, $1 - lat, e, $1 + lat
+		}
+		NF == 4 && num($1) && num($2) && num($3) && num($4) && $1 >= -180 && $3 <= 180 &&
+			$2 >= -90 && $4 <= 90 && $1 < $3 && $2 < $4 {
+			printf "%.4f,%.4f,%.4f,%.4f\n", $1, $2, $3, $4
+		}'
+}
+
+# Pusere serves its own map, downloaded once for the area you choose. Its .env names the
+# area only after a complete download, so one that failed halfway is offered again.
+map_area=
+case " $chosen " in
+*" pusere "*)
+	if ! $sudo grep -q '^PUSERE_MAP_BBOX=.' "$base/pusere/.env" 2>/dev/null ||
+		! $sudo test -f "$base/pusere/pb_data/maps/area.pmtiles"; then
+		answer=${PUSERE_MAP:-}
+		if [ -z "$answer" ] && interactive; then
+			echo
+			echo "Pusere shows you on a map that your own server keeps. For which place? In a map"
+			echo "app, press long on your town and copy the two numbers, like 52.0907, 5.1214."
+			echo "The map covers about 25 km around it. You can also do this later."
+			answer=$(ask "Latitude, longitude" skip)
+		fi
+		if [ -n "$answer" ] && [ "$answer" != skip ]; then
+			map_area=$(map_box "$answer")
+			[ -n "$map_area" ] || echo "'$answer' is not a place like 52.0907, 5.1214, so the map is skipped for now."
+		fi
+	fi
+	;;
+esac
+
 # --- Install ------------------------------------------------------------------
 
 # Each app's files are downloaded into a scratch folder and checked first (fetch_app).
-# The plasto-based apps (Flowy, Troye, Shoppa, Calio, Reckon) come with deploy/install.sh, which takes
+# The plasto-based apps (Flowy, Troye, Shoppa, Calio, Reckon, Pusere) come with deploy/install.sh, which takes
 # the folder as its argument and PORT for a new install (or the next free port
 # when that one is taken; Splitwiz's installer does the same). Run from the scratch
 # folder, they use the checked files next to them. An empty TS_AUTHKEY skips their
@@ -289,6 +339,17 @@ for app in $chosen; do
 		esac
 	) || die "$app did not install; see the messages above"
 done
+
+# Pusere's map; without it the app works, but shows no map yet
+if [ -n "$map_area" ]; then
+	echo
+	say "== The map for pusere"
+	(
+		cd "$base/pusere"
+		$sudo env PUSERE_MAP_BBOX="$map_area" sh get-map.sh &&
+			$sudo sed -i "s/^PUSERE_MAP_BBOX=.*/PUSERE_MAP_BBOX=$map_area/" .env
+	) || echo "The map did not download. Pusere works meanwhile; run this installer again to retry."
+fi
 
 # app_port app: the port the app listens on, from its .env if it was changed
 app_port() {
