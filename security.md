@@ -143,7 +143,8 @@ Being honest about this matters more than sounding safe.
 - **What the apps send out:** push notifications go through your phone's browser push
   service (Apple, Google or Mozilla), encrypted end to end so the service can't read them.
   Troye looks up scanned barcodes on Open Food Facts and downloads its food table once a
-  month. Nothing else leaves your server.
+  month. Pusere sends no location out; its map comes from Protomaps and GitHub when it is
+  installed, and Protomaps sees which area you picked. Nothing else leaves your server.
 
 ## Read and check the installer before you run it
 
@@ -171,9 +172,13 @@ It is one plain shell script with comments. What it does:
    [Shoppa](https://github.com/selfhostit/shoppa/blob/main/deploy/install.sh),
    [Calio](https://github.com/selfhostit/calio/blob/main/deploy/install.sh),
    [Reckon](https://github.com/selfhostit/reckon/blob/main/deploy/install.sh),
+   [Pusere](https://github.com/selfhostit/pusere/blob/main/deploy/install.sh),
    [Splitwiz](https://github.com/selfhostit/splitwiz/blob/main/scripts/install.sh)) or
    starts the compose file ([should-we](https://github.com/selfhostit/should-we/blob/main/docker-compose.yml)).
-4. If you say yes, starts one Tailscale container and gives each app an `https://` address.
+4. For Pusere, if you name a place, runs its
+   [map download](https://github.com/selfhostit/pusere/blob/main/deploy/get-map.sh), one of the
+   checked files.
+5. If you say yes, starts one Tailscale container and gives each app an `https://` address.
 
 The pinned list is updated by `scripts/pin-apps.sh`: an hourly workflow runs it after an
 app's release, once that release's images are built, and then publishes a new installer

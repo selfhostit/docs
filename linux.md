@@ -60,11 +60,15 @@ curl -fsSL https://github.com/selfhostit/docs/releases/latest/download/install.s
 ## Good to know
 
 - **[Ports](words.md#port):** Splitwiz 8090, should-we 8091, Flowy 8092, Troye 8093, Shoppa 8094,
-  Calio 8095, Reckon 8096. If another program already has one of these when an app is first installed,
+  Calio 8095, Reckon 8096, Pusere 8097. If another program already has one of these when an app is first installed,
   that app gets the next free port instead, and the list at the end shows it. An app keeps its port from then on. To
   change one, edit the port in that app's `.env` and run the installer again.
 - **Restarts:** the apps start again by themselves when the machine reboots.
 - **SD cards** wear out with a database writing to them. A USB SSD is more reliable, and
   you should keep [backups](updates-and-backups.md) either way.
+- **Pusere** keeps its own map: the installer asks for a place and downloads about 25 km
+  around it, which can take a few minutes. Without the menu, set it with
+  `PUSERE_MAP="52.0907, 5.1214"`. For another area, see
+  [its map guide](https://github.com/selfhostit/pusere/blob/main/docs/deploy.md#the-map).
 - **Troye** reads food photos with a vision model on a computer with a GPU; see the
   [Troye readme](https://github.com/selfhostit/troye) for its worker.

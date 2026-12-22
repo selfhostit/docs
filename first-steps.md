@@ -39,9 +39,11 @@ Nobody can sign themselves up, so the owner adds everyone else:
 | Splitwiz | The setup screen asks for both people at once. That's all. |
 | should-we | No accounts. Start a decision, tap **Share** and send the link. |
 | Flowy, Troye, Shoppa, Calio, Reckon | Open the admin page, the app's address with `/_/` at the end, and sign in as the owner. Then **users** > **New record**: their email, a password and the role `member`. Send them the address and the password. |
+| Pusere | In the app, open **People** (under **Settings**, or at the bottom of the page in 0.1), add their name and email, and send them the message it shows. |
 
 Each person only sees their own data in Flowy, Troye and Reckon. In Shoppa and Calio the household
-shares one list and one calendar.
+shares one list and one calendar. In Pusere you see each other's live location unless one of
+you pauses, and a day of the other's history only when they share it.
 
 ## 3. Put it on your phones
 
@@ -49,6 +51,10 @@ On each phone, install the [Tailscale](words.md#tailscale) app and sign in with 
 else's phone, [share the machine](phones.md#tailscale-recommended) with their account). Then open the app's [`https://`](words.md#https) address, sign in and add it
 to the home screen: [how, on Android and iPhone](phones.md#install-the-app-on-the-phone).
 Turn on notifications in the app's settings if it has them.
+
+**Pusere** needs one more app on each phone, OwnTracks, to report the location. In Pusere,
+tap **Add a phone** (under **Settings**, or further down the page in 0.1): it goes through the
+steps.
 
 ## 4. Keep it safe and current
 
