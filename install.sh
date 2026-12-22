@@ -103,11 +103,11 @@ pins() {
 	reckon v0.1.3 deploy/docker-compose.tailscale.yml 0e9f875b82f7bb5a11f575c6a579bca7d5bedd340fefdab9addc6854ca191517
 	reckon v0.1.3 deploy/tailscale-serve.json e8340fb636e47ddd1c3bd6709d39303d32ab9aa2eecb9e9ca35ac3b82af102c9
 	reckon v0.1.3 deploy/.env.example fe4d41bfaeea04bc4f2f9f377abc4af78672f5ae73020ea28b8150841038a514
-	pusere v0.1.0 deploy/install.sh 14ef26c892b9e7b6aff377b8aa5eccf6739600922c1ecd796cf695e39192ed47
-	pusere v0.1.0 deploy/docker-compose.yml 4969be15d42018ab6c3f9a5fc279ef5f5af7eb64e99f55c459f21090cbbdc1d6
-	pusere v0.1.0 deploy/docker-compose.tailscale.yml dbb4fe328327614c4e08f484b979232a2a812a66de389008114525b7eea08ffb
-	pusere v0.1.0 deploy/.env.example d58b0e135b4cc867b13fbdaef87c861eedee64c9c2f192b3a8130188f36cbf51
-	pusere v0.1.0 deploy/get-map.sh 5e3e683c91d8c301c6b5c9afab981b0fe79cd4b40f0c01aafca46760aa844be8
+	pusere v0.2.0 deploy/install.sh 14ef26c892b9e7b6aff377b8aa5eccf6739600922c1ecd796cf695e39192ed47
+	pusere v0.2.0 deploy/docker-compose.yml 4969be15d42018ab6c3f9a5fc279ef5f5af7eb64e99f55c459f21090cbbdc1d6
+	pusere v0.2.0 deploy/docker-compose.tailscale.yml dbb4fe328327614c4e08f484b979232a2a812a66de389008114525b7eea08ffb
+	pusere v0.2.0 deploy/.env.example d58b0e135b4cc867b13fbdaef87c861eedee64c9c2f192b3a8130188f36cbf51
+	pusere v0.2.0 deploy/get-map.sh 5e3e683c91d8c301c6b5c9afab981b0fe79cd4b40f0c01aafca46760aa844be8
 	# pins end
 	EOF
 }
